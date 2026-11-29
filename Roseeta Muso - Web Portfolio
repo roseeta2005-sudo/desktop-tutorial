@@ -1,0 +1,96 @@
+index.html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Roseeta Muso - Web Portfolio</title>
+    <style>
+        body {
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: #f8fafc;
+            color: #1e293b;
+            max-width: 650px;
+            margin: 50px auto;
+            padding: 0 20px;
+            line-height: 1.6;
+        }
+        header {
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: 20px;
+            margin-bottom: 28px;
+        }
+        h1 {
+            margin: 0 0 6px 0;
+            font-size: 28px;
+            color: #0f172a;
+        }
+        .subtitle {
+            margin: 0;
+            font-size: 15px;
+            color: #64748b;
+        }
+        .card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 18px 22px;
+            margin-bottom: 16px;
+        }
+        .card:hover {
+            border-color: #2563eb;
+        }
+        .card a {
+            text-decoration: none;
+            color: #2563eb;
+            font-weight: 600;
+            font-size: 18px;
+        }
+        .card a:hover {
+            text-decoration: underline;
+        }
+        .card p {
+            margin: 6px 0 10px 0;
+            font-size: 14px;
+            color: #475569;
+        }
+        .tech {
+            font-size: 12px;
+            color: #64748b;
+            font-weight: 500;
+        }
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid #e2e8f0;
+            font-size: 13px;
+            color: #94a3b8;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Roseeta Muso</h1>
+        <p class="subtitle">Web Development Portfolio</p>
+    </header>
+
+    <main>
+        <div class="card">
+            <a href="roseeta/BMI/BMIForm.html">1. BMI Calculator</a>
+            <p>Body Mass Index calculation web application.</p>
+        </div>
+
+        <div class="card">
+            <a href="roseeta/game/gametest.html">2. Interactive Web Game</a>
+            <p>Mini-game project built for web browsers.</p>
+        </div>
+
+        <div class="card">
+            <a href="roseeta/grade/score2grade.html">3. Score to Grade Converter</a>
+            <p>Web application for converting numeric scores into grades.</p>
+        </div>
+    </main>
+    <footer>Roseeta Muso</footer>
+</body>
+</html>
