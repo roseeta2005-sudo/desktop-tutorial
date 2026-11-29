@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Score Grade</title>
+    <meta charset="UTF-8">
+    <link rel="icon" type="image/x-icon" href="webicon.jpg">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Audiowide|Sofia|Trirong">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/2.9.4/Chart.js"></script>
+    <script src="dataController.js"></script>
+    <style>
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            margin: 20px;
+            background-color: #fafafa;
+            color: #333;
+        }
+
+        form {
+            background-color: #fff;
+            padding: 15px 20px;
+            border-radius: 6px;
+            border: 1px solid #ddd;
+            max-width: 400px;
+            margin-bottom: 20px;
+        }
+
+        input[type="text"],
+        input[type="number"] {
+            width: 100%;
+            padding: 6px 10px;
+            margin-top: 4px;
+            margin-bottom: 12px;
+            box-sizing: border-box;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+
+        input[type="button"] {
+            cursor: pointer;
+            padding: 7px 15px;
+            border: none;
+            border-radius: 4px;
+            color: white;
+            font-weight: bold;
+        }
+
+        .btn-add {
+            background-color: #04AA6D;
+        }
+
+        .btn-add:hover {
+            background-color: #038a58;
+        }
+
+        .btn-clear {
+            background-color: #d9534f;
+        }
+
+        .btn-clear:hover {
+            background-color: #c9302c;
+        }
+
+        .btn-edit {
+            background-color: #f0ad4e;
+            border: none;
+            color: white;
+            padding: 4px 8px;
+            border-radius: 3px;
+            cursor: pointer;
+        }
+
+        .btn-delete {
+            background-color: #d9534f;
+            border: none;
+            color: white;
+            padding: 4px 8px;
+            border-radius: 3px;
+            cursor: pointer;
+        }
+
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            background-color: #fff;
+        }
+
+        td,
+        th {
+            border: 1px solid #ddd;
+            padding: 8px;
+        }
+
+        tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+
+        tr:hover {
+            background-color: #f1f1f1;
+        }
+
+        th {
+            padding-top: 12px;
+            padding-bottom: 12px;
+            text-align: left;
+            background-color: #749ce1;
+            color: white;
+        }
+
+        .chart-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .chart-box {
+            flex: 1;
+            min-width: 300px;
+            max-width: 500px;
+            background-color: #fff;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+        }
+    </style>
+    <script>
+        let pieChartInstance = null;
+        let barChartInstance = null;
+        let editingIndex = -1; 
+
+        function addScore() {
+            let stid = document.getElementById("stid").value;
+            let sname = document.getElementById("sname").value;
+            let mid = document.getElementById("mid").value;
+            let fin = document.getElementById("fin").value;
+
+            if (!stid || !sname || mid === "" || fin === "") {
+                alert("กรุณากรอกข้อมูลให้ครบถ้วน");
+                return;
+            }
+
+            let data = getAllStudents();
+
+            if (editingIndex === -1) {
+                // เพิ่มข้อมูลใหม่ (ตรวจสอบรหัสซ้ำ)
+                if (typeof getStudentByID === "function" && getStudentByID(stid) != -1) {
+                    alert("รหัสที่ระบุมีบันทึกอยู่แล้ว กรุณาตรวสอบรหัสใหม่");
+                    return;
+                }
+                let dat = { "stid": stid, "sname": sname, "mid": mid, "fin": fin };
+                if (typeof addStudent === "function") {
+                    addStudent(dat);
+                } else {
+                    data.push(dat);
+                }
+            } else {
+
+                data[editingIndex].stid = stid;
+                data[editingIndex].sname = sname;
+                data[editingIndex].mid = mid;
+                data[editingIndex].fin = fin;
+                cancelEdit();
+            }
+
+            clearInputs();
+            showResult();
+            drawChart();
+        }
+
+        function startEdit(index) {
+            let data = getAllStudents();
+            let item = data[index];
+            document.getElementById("stid").value = item.stid;
+            document.getElementById("sname").value = item.sname;
+            document.getElementById("mid").value = item.mid;
+            document.getElementById("fin").value = item.fin;
+
+            editingIndex = index;
+            document.getElementById("btnAdd").value = "Save Edit";
+            document.getElementById("btnCancel").style.display = "inline-block";
+        }
+
+        function cancelEdit() {
+            editingIndex = -1;
+            document.getElementById("btnAdd").value = "Add";
+            document.getElementById("btnCancel").style.display = "none";
+            clearInputs();
+        }
+
+        function deleteRow(index) {
+            if (confirm("ต้องการลบข้อมูลแถวนี้หรือไม่?")) {
+                let data = getAllStudents();
+                data.splice(index, 1);
+                if (editingIndex === index) cancelEdit();
+                showResult();
+                drawChart();
+            }
+        }
+
+        function clearAllData() {
+            let data = getAllStudents();
+            if (data.length === 0) return;
+
+            if (confirm("ต้องการล้างข้อมูลทั้งหมดหรือไม่?")) {
+                data.length = 0;
+                cancelEdit();
+                showResult();
+                drawChart();
+            }
+        }
+
+        function clearInputs() {
+            document.getElementById("stid").value = "";
+            document.getElementById("sname").value = "";
+            document.getElementById("mid").value = "";
+            document.getElementById("fin").value = "";
+        }
+
+        function showResult() {
+            let data = getAllStudents();
+            let tbl = "<table>";
+            tbl += "<tr><th>NO</th><th>ID</th><th>NAME</th><th>Midterm</th><th>Final</th><th>Total</th><th>Grade</th><th>Action</th></tr>";
+            let len = data.length;
+            let sum = 0;
+
+            for (let i = 0; i < len; i++) {
+                let total = parseFloat(data[i].mid) + parseFloat(data[i].fin);
+                let grade = "";
+                if (total >= 80) {
+                    grade = "A";
+                } else if (total >= 70) {
+                    grade = "B";
+                } else if (total >= 60) {
+                    grade = "C";
+                } else if (total >= 50) {
+                    grade = "D";
+                } else {
+                    grade = "E";
+                }
+                sum += total;
+                tbl += "<tr><td>" + (i + 1) + "</td><td>" + data[i].stid + "</td><td>" + data[i].sname + "</td><td>" + data[i].mid + "</td><td>" + data[i].fin + "</td><td>" +
+                    total + "</td><td>" + grade + "</td><td>" +
+                    "<button type='button' class='btn-edit' onclick='startEdit(" + i + ")'>Edit</button> " +
+                    "<button type='button' class='btn-delete' onclick='deleteRow(" + i + ")'>Delete</button>" +
+                    "</td></tr>";
+            }
+            tbl += "</table>";
+            let average = len > 0 ? (sum / len) : 0;
+            let result = tbl + "<br>" + "<strong>Average = " + average.toFixed(2) + "</strong>";
+            document.getElementById("rs").innerHTML = result;
+        }
+
+        function drawChart() {
+            const xValues = ["A", "B", "C", "D", "E"];
+            let a = b = c = d = e = 0;
+            let data = getAllStudents();
+            for (let item of data) {
+                let total = parseFloat(item.mid) + parseFloat(item.fin);
+                if (total >= 80) {
+                    a++;
+                } else if (total >= 70) {
+                    b++;
+                } else if (total >= 60) {
+                    c++;
+                } else if (total >= 50) {
+                    d++;
+                } else {
+                    e++;
+                }
+            }
+            const yValues = [a, b, c, d, e];
+            let ttle1 = "สัดส่วนจำแนกตามระดับผลการเรียน (grade)";
+            let ttle2 = "จำนวนนักศึกษาจำแนกตามระดับผลการเรียน (grade)";
+            drawPie(xValues, yValues, ttle1, "pieChart");
+            drawBar(xValues, yValues, ttle2, "barChart");
+        }
+
+        function drawPie(xValues, yValues, ttle, pos_id) {
+            const pieColors = [
+                "#0a8f08",
+                "#039be5",
+                "#ffb300",
+                "#f4511e",
+                "#dd191d"
+            ];
+
+            if (pieChartInstance) pieChartInstance.destroy();
+            pieChartInstance = new Chart(pos_id, {
+                type: "pie",
+                data: {
+                    labels: xValues,
+                    datasets: [{
+                        backgroundColor: pieColors,
+                        data: yValues
+                    }]
+                },
+                options: {
+                    title: {
+                        display: true,
+                        text: ttle
+                    }
+                }
+            });
+        }
+
+        function drawBar(xValues, yValues, ttle, pos_id) {
+            if (barChartInstance) barChartInstance.destroy();
+            barChartInstance = new Chart(pos_id, {
+                type: 'bar',
+                data: {
+                    labels: xValues,
+                    datasets: [{
+                        label: 'จำนวน (คน)',
+                        data: yValues,
+                        backgroundColor: 'rgba(54, 162, 235, 0.5)',
+                        borderColor: 'rgba(54, 162, 235, 1)',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    title: {
+                        display: true,
+                        text: ttle
+                    },
+                    scales: {
+                        yAxes: [{
+                            ticks: {
+                                beginAtZero: true,
+                                precision: 0
+                            }
+                        }]
+                    }
+                }
+            });
+        }
+
+        window.onload = function() {
+            if (typeof getAllStudents === "function") {
+                showResult();
+                drawChart();
+            }
+        };
+    </script>
+</head>
+
+<body>
+
+    <h2>Student Score Form</h2>
+    <form>
+        <label for="sname">Student name:</label><br>
+        <input type="text" id="sname" name="sname"><br>
+        <label for="stid">Student ID:</label><br>
+        <input type="text" id="stid" name="stid"><br>
+        <label for="mid">Midterm:</label><br>
+        <input type="number" id="mid" name="mid" min="0" max="100"><br>
+        <label for="fin">Final:</label><br>
+        <input type="number" id="fin" name="fin" min="0" max="100"><br>
+        <br>
+        <input type="button" id="btnAdd" class="btn-add" value="Add" onclick="addScore()">
+        <input type="button" id="btnCancel" value="Cancel" style="display: none; background-color: #888;" onclick="cancelEdit()">
+        <input type="button" class="btn-clear" value="Clear All" style="float: right;" onclick="clearAllData()">
+    </form>
+
+    <h3>Grade Table</h3>
+    <div id="rs"></div>
+
+    <h3>Chart Overview</h3>
+    <div class="chart-container">
+        <div class="chart-box">
+            <canvas id="pieChart"></canvas>
+        </div>
+        <div class="chart-box">
+            <canvas id="barChart"></canvas>
+        </div>
+    </div>
+
+</body>
+
+</html>

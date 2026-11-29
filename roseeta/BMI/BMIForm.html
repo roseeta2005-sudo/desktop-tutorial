@@ -1,0 +1,202 @@
+<!-- gradeform.html -->
+<!DOCTYPE html>
+
+<html lang="th">
+
+<head>
+    <meta charset="UTF-8">
+    <title>BMI Form</title>
+
+    <style>
+
+        body {
+            align-items: center;
+            font-family: Arial, sans-serif;
+            margin: 40px;
+            background-color: aliceblue;
+        }
+
+        .container {
+
+            width: 350px;
+            margin: auto;
+            background-color: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px #cccccc;
+        }
+
+        h2 {
+
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        label {
+
+            display: block;
+            margin-top: 10px;
+            margin-bottom: 5px;
+        }
+
+        input {
+
+            width: 100%;
+            padding: 9px;
+            border: 1px solid #cccccc;
+            border-radius: 5px;
+            box-sizing: border-box;
+        }
+
+        button {
+
+            display: block;
+            margin: 20px auto;
+            padding: 9px 25px;
+            border: none;
+            border-radius: 5px;
+            background-color: #555555;
+            color: white;
+            cursor: pointer;
+        }
+
+        button:hover {
+
+            background-color: #333333;
+        }
+
+        #result {
+
+            margin-top: 20px;
+            line-height: 1.8;
+        }
+
+        #bmiImage {
+
+            width: 200px;
+            margin-top: 10px;
+        }
+
+    </style>
+
+    <script>
+function calculateBMI() {
+
+    let fname = document.getElementById("fname").value;
+
+    let lname = document.getElementById("lname").value;
+
+    let weight = parseFloat(document.getElementById("weight").value);
+
+    let height = parseFloat(document.getElementById("height").value);
+
+
+    if (fname == "" || lname == "" || isNaN(weight) || isNaN(height)) {
+
+        alert("กรุณากรอกข้อมูลให้ครบ");
+
+        return;
+
+    }
+
+    let h_m = height / 100;
+
+    let bmi = weight / (h_m * h_m);
+
+    let result;
+
+    let image;
+
+    if (bmi < 18.5) {
+
+        result = "Underweight";
+
+        image = "underweight.png";
+
+    }
+
+    else if (bmi < 25) {
+
+        result = "Normal";
+
+        image = "normal.png";
+
+    }
+
+    else {
+
+        result = "Overweight";
+
+        image = "overweight.png";
+
+    }
+
+    // แสดงผล
+    
+    document.getElementById("result").innerHTML =
+
+        "Hello, " + fname + " " + lname + "<br>" +
+
+        "BMI = " + bmi.toFixed(2) + "<br>" +
+
+        "Result: " + result + "<br>" +
+
+        "<img id='bmiImage' src='" + image + "'>";
+    
+}
+
+function checkError(){
+            let weight = document.getElementById("weight").value;
+            if(weight=="" || weight<0 || weight>500){
+                alert("กรุณาใส่ตัวเลขน้ำหนักให้ถูกต้อง");
+                 document.getElementById("weight").style.borderColor="red";
+                 document.getElementById("weight").focus();
+                return;
+                document.getElementById("weight").style.borderColor="black";
+            }
+            let height = document.getElementById("height").value;
+            if(height=="" || height<0 || height>500){
+                alert("กรุณาใส่ตัวเลขส่วนสูงให้ถูกต้อง");
+                 document.getElementById("height").style.borderColor="red";
+                 document.getElementById("height").focus();
+                return;
+                document.getElementById("height").style.borderColor="black";
+            }
+
+}
+</script>
+
+
+</head>
+
+<body>
+
+<div class="container">
+
+    <h2>BMI Form</h2>
+
+    <label>First name:</label>
+
+    <input type="text" id="fname" name="fname" placeholder="--ระบุชื่อ--" required>
+
+    <label>Last name:</label>
+
+    <input type="text" id="lname" name="lname" placeholder="--ระบุสกุล--" required>
+
+    <label>Weight (kg.):</label>
+
+    <input onchange="checkError()" type="number" id="weight" name="weight" placeholder="ระบุน้ำหนัก(กก.)" required>
+
+    <label>Height (cm.):</label>
+
+    <input onchange="checkError()" type="number" id="height" name="height" placeholder="ระบุส่วนสูง(ซม.)" required>
+
+    <button onclick="calculateBMI()">Calculate</button>
+
+    <div id="result"></div>
+
+</div>
+
+</body>
+<footer style="color: rgb(154, 152, 152);">Copyright &copy; 2026 by roseeta</footer>
+</html>
